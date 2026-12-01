@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  PATIENT
+  FAMILY
+  CAREGIVER
+  PROFESSIONAL
+}
+
+enum LinkStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  age             Int?
+  birthDate       DateTime?
+  avatar          String?
+  authVersion     Int              @default(0)
+  resetHash       String?
+  resetExpires    DateTime?
+  resetAttempts   Int              @default(0)
+  resetSentAt     DateTime?
+  email           String           @unique
+  passwordHash    String
+  role            UserRole
+  settings        Json?
+  createdAt       DateTime         @default(now())
+  patientLinks    PatientLink[]    @relation("PatientLinks")
+  supportLinks    PatientLink[]    @relation("SupportLinks")
+  progress        ProgressEntry[]
+  notifications   Notification[]   @relation("NotificationRecipient")
+  patientAlerts   Notification[]   @relation("NotificationPatient")
+  pushTokens      PushToken[]
+}
+
+model PatientLink {
+  id          String     @id @default(cuid())
+  patientId   String
+  supporterId String
+  status      LinkStatus @default(PENDING)
+  createdAt   DateTime   @default(now())
+  respondedAt DateTime?
+  patient     User       @relation("PatientLinks", fields: [patientId], references: [id], onDelete: Cascade)
+  supporter   User       @relation("SupportLinks", fields: [supporterId], references: [id], onDelete: Cascade)
+
+  @@unique([patientId, supporterId])
+  @@index([patientId, status])
+  @@index([supporterId, status])
+}
+
+model ProgressEntry {
+  id              String   @id @default(cuid())
+  clientId        String   @unique
+  patientId       String
+  activityId      String
+  activityName    String
+  categoryId      String
+  categoryName    String
+  level           Int
+  modality        String
+  durationSeconds Int      @default(0)
+  correctCount    Int?
+  errorCount      Int?
+  domain          String?
+  completed       Boolean  @default(false)
+  recordedAt      DateTime
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  patient         User     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, recordedAt])
+  @@index([patientId, completedAt])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  dedupeKey   String   @unique
+  recipientId String
+  patientId   String
+  type        String
+  title       String
+  message     String
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+  recipient   User     @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  patient     User     @relation("NotificationPatient", fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([patientId, type, createdAt])
+}
+
+model PushToken {
+  id            String   @id @default(cuid())
+  expoPushToken String   @unique
+  platform      String
+  userId        String
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Recommendation {
+  id String @id @default(cuid())
+  patientId String
+  professionalId String
+  domain String
+  level Int
+  categoryId String?
+  createdAt DateTime @default(now())
+  @@index([patientId, createdAt])
+  @@index([professionalId, createdAt])
+}
