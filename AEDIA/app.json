@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "A.E.D.I.A.",
+    "slug": "aedia",
+    "version": "1.4.3",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aedia.reabilitacao"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.aedia.reabilitacao",
+      "allowBackup": false
+    },
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Permita que o A.E.D.I.A. utilize o microfone para reconhecer as palavras faladas durante os exercícios.",
+          "speechRecognitionPermission": "Permita que o A.E.D.I.A. reconheça a fala em português durante as atividades.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      "expo-notifications",
+      "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true,
+          "enableFTS": false
+        }
+      ]
+    ],
+    "scheme": "aedia",
+    "extra": {
+      "eas": {
+        "projectId": "95d87fbc-3310-495c-aa09-0053101cf9a5"
+      }
+    },
+    "owner": "eduarados"
+  }
+}
